@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAE History RPG</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f2f2f2;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        h1 {
+            color: #4CAF50;
+        }
+        .game-container {
+            position: relative;
+            width: 80%;
+            margin: auto;
+            background: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .response {
+            margin-top: 20px;
+        }
+        .correct {
+            color: green;
+            font-weight: bold;
+        }
+        .incorrect {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>UAE History RPG</h1>
+        <div id="scene"></div>
+        <div class="response" id="response"></div>
+        <button id="restartBtn" style="display:none;">Restart Game</button>
+        <button onclick="nextScene()">Next</button>
+    </div>
+    <script>
+        let currentScene = 0;
+        const scenes = [
+            { question: 'What year was the UAE founded?', answer: '1971' },
+            { question: 'Who is the first President of the UAE?', answer: 'Sheikh Zayed' },
+            { question: 'What is the capital of the UAE?', answer: 'Abu Dhabi' }
+        ];
+        const responseDiv = document.getElementById('response');
+        const sceneDiv = document.getElementById('scene');
+        const restartBtn = document.getElementById('restartBtn');
+
+        function nextScene() {
+            if (currentScene < scenes.length) {
+                const userAnswer = prompt(scenes[currentScene].question);
+                if (userAnswer) {
+                    checkAnswer(userAnswer);
+                    currentScene++;
+                }
+                if (currentScene === scenes.length) {
+                    endGame();
+                } else {
+                    displayScene();
+                }
+            }
+        }
+
+        function checkAnswer(userAnswer) {
+            const correctAnswer = scenes[currentScene].answer;
+            if (userAnswer.trim().toLowerCase() === correctAnswer.trim().toLowerCase()) {
+                responseDiv.innerHTML = `<span class='correct'>Correct!</span>`;
+            } else {
+                responseDiv.innerHTML = `<span class='incorrect'>Incorrect! The correct answer was ${correctAnswer}.</span>`;
+            }
+        }
+
+        function displayScene() {
+            sceneDiv.innerHTML = `Scene ${currentScene + 1}`;
+        }
+
+        function endGame() {
+            alert('Game Over!');
+            localStorage.setItem('lastGameState', currentScene);
+            restartBtn.style.display = 'block';
+        }
+
+        restartBtn.onclick = function() {
+            currentScene = 0;
+            responseDiv.innerHTML = '';
+            restartBtn.style.display = 'none';
+            displayScene();
+        };
+
+        window.onload = function() {
+            if (localStorage.getItem('lastGameState')) {
+                currentScene = parseInt(localStorage.getItem('lastGameState'), 10);
+            }
+            displayScene();
+        };
+    </script>
+</body>
+</html>
